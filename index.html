@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アーキタイプ診断 | cghgworks</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300;400;700&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f2ec;
+    --ink: #2a2520;
+    --muted: #8a7f74;
+    --accent: #7a6e5f;
+    --soft: #e8e2d9;
+    --line: #d4cdc4;
+    --highlight: #c4a882;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    line-height: 1.8;
+  }
+
+  /* SCREENS */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* TOP */
+  #screen-top {
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    text-align: center;
+  }
+
+  .brand {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .top-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 24px;
+    color: var(--ink);
+  }
+
+  .top-sub {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 2;
+    max-width: 320px;
+    margin: 0 auto 48px;
+  }
+
+  .btn-start {
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    padding: 16px 48px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 400;
+  }
+
+  .btn-start:hover {
+    background: var(--accent);
+  }
+
+  .top-note {
+    margin-top: 24px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* QUESTION */
+  #screen-question {
+    padding: 0;
+  }
+
+  .q-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .q-brand {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+  }
+
+  .q-count {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .progress-bar {
+    height: 2px;
+    background: var(--line);
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--highlight);
+    transition: width 0.4s ease;
+  }
+
+  .q-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 48px 24px;
+    max-width: 480px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .q-number {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    margin-bottom: 24px;
+  }
+
+  .q-text {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(18px, 4vw, 24px);
+    line-height: 1.7;
+    margin-bottom: 48px;
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  .scale-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .scale-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  .scale-buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .scale-btn {
+    flex: 1;
+    aspect-ratio: 1;
+    max-width: 64px;
+    border: 1px solid var(--line);
+    background: transparent;
+    cursor: pointer;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 15px;
+    color: var(--muted);
+    transition: all 0.2s;
+    font-weight: 300;
+  }
+
+  .scale-btn:hover {
+    border-color: var(--highlight);
+    color: var(--ink);
+  }
+
+  .scale-btn.selected {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .q-nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  .btn-nav {
+    background: none;
+    border: 1px solid var(--line);
+    padding: 12px 24px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+  }
+
+  .btn-nav:hover { border-color: var(--ink); color: var(--ink); }
+  .btn-nav:disabled { opacity: 0.3; cursor: default; }
+
+  .btn-next {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .btn-next:hover { background: var(--accent); border-color: var(--accent); }
+
+  /* RESULT */
+  #screen-result {
+    padding: 48px 24px;
+    max-width: 560px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .result-brand {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  .result-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(22px, 5vw, 32px);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .result-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 48px;
+    letter-spacing: 0.05em;
+  }
+
+  .archetype-top {
+    margin-bottom: 48px;
+  }
+
+  .archetype-rank {
+    margin-bottom: 24px;
+  }
+
+  .rank-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    margin-bottom: 8px;
+  }
+
+  .rank-name {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .rank-name.first { font-size: 32px; }
+
+  .rank-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .rank-bar-wrap {
+    margin-top: 8px;
+    height: 3px;
+    background: var(--line);
+  }
+
+  .rank-bar {
+    height: 100%;
+    background: var(--highlight);
+    transition: width 0.8s ease;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--line);
+    margin: 32px 0;
+  }
+
+  .all-scores {
+    margin-bottom: 48px;
+  }
+
+  .scores-title {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    margin-bottom: 20px;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .score-name {
+    font-size: 12px;
+    color: var(--ink);
+    width: 120px;
+    flex-shrink: 0;
+  }
+
+  .score-bar-wrap {
+    flex: 1;
+    height: 2px;
+    background: var(--line);
+  }
+
+  .score-bar {
+    height: 100%;
+    background: var(--accent);
+  }
+
+  .score-num {
+    font-size: 11px;
+    color: var(--muted);
+    width: 32px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .share-section {
+    margin-bottom: 48px;
+  }
+
+  .share-title {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    margin-bottom: 16px;
+  }
+
+  .share-box {
+    background: var(--soft);
+    padding: 20px;
+    font-size: 12px;
+    line-height: 2;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .btn-copy {
+    margin-top: 12px;
+    background: none;
+    border: 1px solid var(--ink);
+    padding: 12px 24px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px;
+    color: var(--ink);
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+    width: 100%;
+  }
+
+  .btn-copy:hover { background: var(--ink); color: var(--bg); }
+
+  .btn-retry {
+    background: none;
+    border: 1px solid var(--line);
+    padding: 12px 24px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .btn-retry:hover { border-color: var(--ink); color: var(--ink); }
+
+  .copy-msg {
+    font-size: 11px;
+    color: var(--highlight);
+    text-align: center;
+    margin-top: 8px;
+    height: 16px;
+  }
+
+  /* ANIMATION */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in { animation: fadeIn 0.4s ease forwards; }
+
+  .q-body { animation: fadeIn 0.3s ease; }
+</style>
+</head>
+<body>
+
+<!-- TOP -->
+<div id="screen-top" class="screen active">
+  <p class="brand">cghgworks</p>
+  <h1 class="top-title">あなたは<br>何者として<br>生きていますか</h1>
+  <p class="top-sub">
+    性格を分類するのではなく、<br>
+    あなたの中にある動機と物語を<br>
+    一緒に探していく診断です。
+  </p>
+  <button class="btn-start" onclick="startDiagnosis()">はじめる</button>
+  <p class="top-note">全70問 ／ 所要時間 約15分</p>
+</div>
+
+<!-- QUESTION -->
+<div id="screen-question" class="screen">
+  <div class="q-header">
+    <span class="q-brand">cghgworks</span>
+    <span class="q-count" id="q-count">1 / 60</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+  <div class="q-body">
+    <p class="q-number" id="q-number">Q 01</p>
+    <p class="q-text" id="q-text"></p>
+    <div class="scale-wrap">
+      <div class="scale-label">
+        <span>全然ちがう</span>
+        <span>すごくそう</span>
+      </div>
+      <div class="scale-buttons" id="scale-buttons">
+        <button class="scale-btn" onclick="selectScore(1)">1</button>
+        <button class="scale-btn" onclick="selectScore(2)">2</button>
+        <button class="scale-btn" onclick="selectScore(3)">3</button>
+        <button class="scale-btn" onclick="selectScore(4)">4</button>
+        <button class="scale-btn" onclick="selectScore(5)">5</button>
+      </div>
+    </div>
+  </div>
+  <div class="q-nav">
+    <button class="btn-nav" id="btn-prev" onclick="prevQuestion()" disabled>← もどる</button>
+    <button class="btn-nav btn-next" id="btn-next" onclick="nextQuestion()" disabled>つぎへ →</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <p class="result-brand">cghgworks ／ アーキタイプ診断結果</p>
+  <h2 class="result-title" id="result-title"></h2>
+  <p class="result-sub" id="result-sub"></p>
+
+  <div class="archetype-top" id="archetype-top"></div>
+
+  <div class="divider"></div>
+
+  <div class="all-scores" id="supp-section">
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="all-scores">
+    <p class="scores-title">FULL SCORE</p>
+    <div id="all-scores-list"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="share-section">
+    <p class="share-title">SHARE WITH CGHGWORKS</p>
+    <div class="share-box" id="share-text"></div>
+    <button class="btn-copy" onclick="copyResult()">結果をコピーする</button>
+    <p class="copy-msg" id="copy-msg"></p>
+  </div>
+
+  <button class="btn-retry" onclick="retry()">もう一度診断する</button>
+</div>
+
+<script>
+const questions = [
+  // ケアギバー
+  { text: "誰かのために、自分のことを\n後回しにすることがわりとよくある", type: "caregiver" },
+  { text: "人が喜んでいるのを見ると\nなんか自分まで嬉しくなる", type: "caregiver" },
+  { text: "「ノー」って言いそびれたまま\n気づいたら引き受けてた、がある", type: "caregiver" },
+  { text: "頼まれる前に\n動いていることがわりとある", type: "caregiver" },
+  { text: "誰かが大変そうだと\n放っておけない気持ちになる", type: "caregiver" },
+  // アウトロー
+  { text: "たまに、何かを壊したくなる\n気持ちになる", type: "outlaw" },
+  { text: "退屈になってきたら\n何か変えずにはいられない", type: "outlaw" },
+  { text: "ルールより、自分の感覚の方を\n信じてしまうことが多い", type: "outlaw" },
+  { text: "当たり前とされていることに\nなんで？と思うことがある", type: "outlaw" },
+  { text: "既存の枠に\n収まりきれない感じがする", type: "outlaw" },
+  // ジョーカー
+  { text: "人を笑わせるのが好きだし\nわりと得意だと思う", type: "jester" },
+  { text: "少しくらい混沌としてる方が\nなんか生き生きする気がする", type: "jester" },
+  { text: "笑えることって\nけっこう大事だと思っている", type: "jester" },
+  { text: "重たい空気を\n軽くしたくなることがある", type: "jester" },
+  { text: "ふざけることで\n見えてくるものがあると思う", type: "jester" },
+  // クリエイター
+  { text: "何もないところからアイデアが\n浮かんでくることがわりとある", type: "creator" },
+  { text: "夢を形にするために\nいろんな方法を試してみている", type: "creator" },
+  { text: "作ることそのものが\n好きだと思う", type: "creator" },
+  { text: "頭の中にあるものを\n外に出したくなる", type: "creator" },
+  { text: "自分だけの表現が\nどこかにある気がしている", type: "creator" },
+  // エクスプローラー
+  { text: "自分で決めて、自分で動ける状態が\nやっぱり落ち着く", type: "explorer" },
+  { text: "なんとなく、まだ本当の場所に\n辿り着いていない気がしている", type: "explorer" },
+  { text: "もっと良い何かが\nどこかにある気がしてならない", type: "explorer" },
+  { text: "同じ場所に\nずっといるのが苦手な気がする", type: "explorer" },
+  { text: "知らない世界を\n覗いてみたくなることがある", type: "explorer" },
+  // マジシャン
+  { text: "考え方が変わると\n生き方まで変わる気がする", type: "magician" },
+  { text: "全部がなんとなく\nつながっている気がすることがある", type: "magician" },
+  { text: "自分が癒えていくことで\n誰かを癒せるようになる気がする", type: "magician" },
+  { text: "見えない何かが\n自分を動かしている気がすることがある", type: "magician" },
+  { text: "言葉や考えに\n不思議な力があると思う", type: "magician" },
+  // 賢者
+  { text: "すぐ結論を出さずに\nまずいろんな角度から見たくなる", type: "sage" },
+  { text: "同じことでも\n見方によって全然違うと思っている", type: "sage" },
+  { text: "公平でいたいという気持ちが\nわりと強くある", type: "sage" },
+  { text: "事実を集めてから\n判断したいタイプだと思う", type: "sage" },
+  { text: "長い目で見ると\n違って見えることがよくある", type: "sage" },
+  // ルーラー
+  { text: "人の得意なことと\nやるべきことを繋げるのが好き", type: "ruler" },
+  { text: "リーダーポジションに\n自然になっていることがある", type: "ruler" },
+  { text: "みんなにとって良い方法を\n探そうとしてしまう", type: "ruler" },
+  { text: "全体を見渡して\n整えたくなる気持ちがある", type: "ruler" },
+  { text: "場の流れを\n自然に読んでいる気がする", type: "ruler" },
+  // ヒーロー
+  { text: "怖くても、やるべきことは\nやれる方だと思う", type: "hero" },
+  { text: "不公平なことを見ると\n見過ごせない気持ちになる", type: "hero" },
+  { text: "規律や努力で\n目標を達成できると思っている", type: "hero" },
+  { text: "困難があるほど\n燃える気持ちになることがある", type: "hero" },
+  { text: "立ち向かうことで\n自分が強くなれると思っている", type: "hero" },
+  // イノセント
+  { text: "人はだいたい\n信頼できると思っている", type: "innocent" },
+  { text: "世界はわりと\n安全な場所だと感じている", type: "innocent" },
+  { text: "シンプルで正直な方が\nやっぱりいいと思う", type: "innocent" },
+  { text: "善いことをしていれば\nいつかうまくいく気がしている", type: "innocent" },
+  { text: "純粋な気持ちを\n大切にしたいと思っている", type: "innocent" },
+  // エブリパーソン
+  { text: "誰かが自分の面倒を見てくれると\n信じられる気がする", type: "everyman" },
+  { text: "特別じゃなくていいから\nただ繋がっていたいと思う", type: "everyman" },
+  { text: "人と人の間に立って\n繋げるのが好きだ", type: "everyman" },
+  { text: "普通の日常の中に\n大切なものがある気がする", type: "everyman" },
+  { text: "どこにいても\n馴染める方だと思う", type: "everyman" },
+  // オーファン
+  { text: "子供の頃\n傷ついたことがある", type: "orphan" },
+  { text: "人生って\nなかなか辛いことが多いと思う", type: "orphan" },
+  { text: "大切な人に\n去られた気持ちになったことがある", type: "orphan" },
+  { text: "誰にもわかってもらえない\nと感じたことがある", type: "orphan" },
+  { text: "ひとりで抱えてきたことが\nわりとある気がする", type: "orphan" },
+  // 補足：性格の傾向
+  { text: "人と話した後より\n一人でいた後の方が\nエネルギーが戻る気がする", type: "intro" },
+  { text: "決めるとき、データや事実より\n直感やフィーリングを\n信じることが多い", type: "intuition" },
+  { text: "計画を立てるより\nその場の流れに乗る方が\nうまくいく気がする", type: "flexible" },
+  { text: "深く一人と話す方が\n大勢と浅く話すより\n好きだと思う", type: "depth" },
+  { text: "物事を決めるとき\n感情より論理を\n優先したいと思う", type: "logic" },
+  // 補足：強みの傾向
+  { text: "気づいたら\n人の話を整理して\n返していることがある", type: "facilitate" },
+  { text: "何かを教えたり\n伝えたりするのが\nわりと得意だと思う", type: "teach" },
+  { text: "アイデアを出すより\n形にする方が\n得意な気がする", type: "execute" },
+  { text: "場の雰囲気を読んで\n動くのが自然にできる", type: "read" },
+  { text: "一つのことを\n深く掘り下げるのが\n好きだと思う", type: "specialize" },
+];
+
+const archetypeInfo = {
+  caregiver: { name: "ケアギバー", sub: "養育者", desc: "他者への愛と奉仕が動機の中心にある。誰かのために動くことで、自分の存在意義を感じる。" },
+  outlaw: { name: "アウトロー", sub: "革命家", desc: "既存の枠を壊し、新しい世界を作ろうとする。ルールより自分の感覚を信じる変革者。" },
+  jester: { name: "ジョーカー", sub: "道化師", desc: "笑いと混沌の中に本質を見る。軽さで重たいものを動かす、知性的な破壊者。" },
+  creator: { name: "クリエイター", sub: "創造者", desc: "何もないところから形を生み出す。内側にあるものを外に出さずにはいられない。" },
+  explorer: { name: "エクスプローラー", sub: "探索者", desc: "まだ��ぬ場所へ向かう自由人。自立と探索が生きるエネルギーの源泉。" },
+  magician: { name: "マジシャン", sub: "魔法使い", desc: "考え方が世界を変えると信じる。見えない構造を読み、つながりで現実を動かす。" },
+  sage: { name: "セイジ", sub: "賢者", desc: "多角的に物事を見て、結論を急がない。公平さと客観性が揺るぎない軸にある。" },
+  ruler: { name: "ルーラー", sub: "支配者", desc: "全体を見渡し、人と役割を繋げる。みんなにとって良い方法を自然に探している。" },
+  hero: { name: "ヒーロー", sub: "英雄", desc: "恐れを超えて動ける。規律と努力で目標を達成し、困難に燃える戦士。" },
+  innocent: { name: "イノセント", sub: "純粋者", desc: "善意と信頼を基盤に生きる。シンプルで正直な世界を大切にしている。" },
+  everyman: { name: "エブリパーソン", sub: "普通人", desc: "繋がりと帰属を求める。特別でなくていい、ただ共にいたいという温かさ。" },
+  orphan: { name: "オーファン", sub: "孤児", desc: "傷と喪失を知っている。その経験が、誰よりも深く他者の痛みを理解させる。" },
+};
+
+let currentIndex = 0;
+let answers = new Array(questions.length).fill(null);
+let currentSelected = null;
+
+function startDiagnosis() {
+  showScreen('screen-question');
+  renderQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function renderQuestion() {
+  const q = questions[currentIndex];
+  document.getElementById('q-count').textContent = `${currentIndex + 1} / ${questions.length}`;
+  document.getElementById('q-number').textContent = `Q ${String(currentIndex + 1).padStart(2, '0')}`;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('progress-fill').style.width = `${(currentIndex / questions.length) * 100}%`;
+
+  const saved = answers[currentIndex];
+  currentSelected = saved;
+
+  document.querySelectorAll('.scale-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', saved === i + 1);
+  });
+
+  document.getElementById('btn-prev').disabled = currentIndex === 0;
+  document.getElementById('btn-next').disabled = saved === null;
+  document.getElementById('btn-next').textContent = currentIndex === questions.length - 1 ? '結果を見る →' : 'つぎへ →';
+}
+
+function selectScore(score) {
+  currentSelected = score;
+  answers[currentIndex] = score;
+  document.querySelectorAll('.scale-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', i + 1 === score);
+  });
+  document.getElementById('btn-next').disabled = false;
+}
+
+function nextQuestion() {
+  if (answers[currentIndex] === null) return;
+  if (currentIndex === questions.length - 1) {
+    showResult();
+    return;
+  }
+  currentIndex++;
+  renderQuestion();
+}
+
+function prevQuestion() {
+  if (currentIndex === 0) return;
+  currentIndex--;
+  renderQuestion();
+}
+
+const personalityTypes = ['intro', 'intuition', 'flexible', 'depth', 'logic'];
+const strengthTypes = ['facilitate', 'teach', 'execute', 'read', 'specialize'];
+
+const personalityInfo = {
+  intro:     { q: "エネルギーの向き",  high: "内向き（一人で回復）",  low: "外向き（人と関わって回復）" },
+  intuition: { q: "判断のスタイル",    high: "直感・感覚重視",        low: "データ・事実重視" },
+  flexible:  { q: "行動のスタイル",    high: "柔軟・その場対応型",    low: "計画・見通し型" },
+  depth:     { q: "関わり方の好み",    high: "深く少人数",            low: "広く多人数" },
+  logic:     { q: "意思決定の軸",      high: "論理優先",              low: "感情・共感優先" },
+};
+
+const strengthInfo = {
+  facilitate: { name: "ファシリテーション", desc: "話を整理して場を動かす力" },
+  teach:      { name: "ティーチング",       desc: "伝える・教える・発信する力" },
+  execute:    { name: "実行・形にする",     desc: "アイデアを形にする実装力" },
+  read:       { name: "場を読む",           desc: "空気を読み、流れに乗る力" },
+  specialize: { name: "深掘り・専門化",     desc: "一つを徹底的に掘り下げる力" },
+};
+
+function calcScores() {
+  const scores = {};
+  Object.keys(archetypeInfo).forEach(k => scores[k] = 0);
+  questions.forEach((q, i) => {
+    if (answers[i] !== null && !personalityTypes.includes(q.type) && !strengthTypes.includes(q.type)) {
+      scores[q.type] += answers[i];
+    }
+  });
+  return scores;
+}
+
+function calcSupplementary() {
+  const personality = {};
+  const strength = {};
+  personalityTypes.forEach(k => personality[k] = 0);
+  strengthTypes.forEach(k => strength[k] = 0);
+  questions.forEach((q, i) => {
+    if (answers[i] !== null) {
+      if (personalityTypes.includes(q.type)) personality[q.type] = answers[i];
+      if (strengthTypes.includes(q.type)) strength[q.type] = answers[i];
+    }
+  });
+  return { personality, strength };
+}
+
+function showResult() {
+  const scores = calcScores();
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const max = 25;
+
+  // Title
+  const top = sorted[0];
+  document.getElementById('result-title').textContent = archetypeInfo[top[0]].name;
+  document.getElementById('result-sub').textContent = archetypeInfo[top[0]].sub + ' ／ メインアーキタイプ';
+
+  // Top 3
+  const topEl = document.getElementById('archetype-top');
+  topEl.innerHTML = '';
+  sorted.slice(0, 3).forEach((entry, i) => {
+    const info = archetypeInfo[entry[0]];
+    const pct = Math.round((entry[1] / max) * 100);
+    const labels = ['FIRST', 'SECOND', 'THIRD'];
+    topEl.innerHTML += `
+      <div class="archetype-rank fade-in" style="animation-delay:${i * 0.15}s">
+        <p class="rank-label">${labels[i]}</p>
+        <p class="rank-name ${i === 0 ? 'first' : ''}">${info.name}<span style="font-size:14px;color:var(--muted);margin-left:8px;font-family:'Zen Kaku Gothic New'">${info.sub}</span></p>
+        <div class="rank-bar-wrap"><div class="rank-bar" style="width:${pct}%"></div></div>
+        <p class="rank-desc" style="margin-top:12px">${info.desc}</p>
+        ${i < 2 ? '<div class="divider" style="margin:20px 0"></div>' : ''}
+      </div>
+    `;
+  });
+
+  // All scores
+  const allEl = document.getElementById('all-scores-list');
+  allEl.innerHTML = '';
+  sorted.forEach(entry => {
+    const info = archetypeInfo[entry[0]];
+    const pct = Math.round((entry[1] / max) * 100);
+    allEl.innerHTML += `
+      <div class="score-row">
+        <span class="score-name">${info.name}</span>
+        <div class="score-bar-wrap"><div class="score-bar" style="width:${pct}%"></div></div>
+        <span class="score-num">${entry[1]}</span>
+      </div>
+    `;
+  });
+
+  // Supplementary
+  const { personality, strength } = calcSupplementary();
+  const suppEl = document.getElementById('supp-section');
+  suppEl.innerHTML = '<p class="scores-title">性格の傾向</p>';
+  personalityTypes.forEach(k => {
+    const info = personalityInfo[k];
+    const val = personality[k];
+    const label = val >= 4 ? info.high : val <= 2 ? info.low : 'どちらでもある';
+    suppEl.innerHTML += `
+      <div style="margin-bottom:16px">
+        <span style="font-size:11px;color:var(--muted);letter-spacing:0.1em;display:block">${info.q}</span>
+        <span style="font-size:13px;color:var(--ink)">${label}</span>
+      </div>
+    `;
+  });
+  const topStrengths = Object.entries(strength).sort((a,b) => b[1]-a[1]).slice(0,3);
+  suppEl.innerHTML += '<p class="scores-title" style="margin-top:24px">強みの傾向（上位3つ）</p>';
+  topStrengths.forEach(([k]) => {
+    const info = strengthInfo[k];
+    suppEl.innerHTML += `
+      <div style="margin-bottom:12px">
+        <span style="font-size:13px;color:var(--ink);font-weight:400;display:block">${info.name}</span>
+        <span style="font-size:11px;color:var(--muted)">${info.desc}</span>
+      </div>
+    `;
+  });
+
+  // Share text
+  const topS = topStrengths.map(([k]) => strengthInfo[k].name);
+  const shareLines = [
+    '【アーキタイプ診断結果】cghgworks',
+    '',
+    `▼ メインアーキタイプ`,
+    `${archetypeInfo[sorted[0][0]].name}（${archetypeInfo[sorted[0][0]].sub}）`,
+    '',
+    `▼ TOP 3`,
+    ...sorted.slice(0, 3).map((e, i) => `${i + 1}. ${archetypeInfo[e[0]].name}　${e[1]}/25`),
+    '',
+    `▼ 性格の傾向`,
+    ...personalityTypes.map(k => {
+      const val = personality[k];
+      const label = val >= 4 ? personalityInfo[k].high : val <= 2 ? personalityInfo[k].low : 'どちらでもある';
+      return `${personalityInfo[k].q}：${label}`;
+    }),
+    '',
+    `▼ 強みの傾向`,
+    ...topS.map((s, i) => `${i+1}. ${s}`),
+    '',
+    `▼ 全スコア`,
+    ...sorted.map(e => `${archetypeInfo[e[0]].name}：${e[1]}/25`),
+  ];
+  document.getElementById('share-text').textContent = shareLines.join('\n');
+
+  showScreen('screen-result');
+}
+
+function copyResult() {
+  const text = document.getElementById('share-text').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const msg = document.getElementById('copy-msg');
+    msg.textContent = 'コピーしました';
+    setTimeout(() => msg.textContent = '', 2000);
+  });
+}
+
+function retry() {
+  currentIndex = 0;
+  answers = new Array(questions.length).fill(null);
+  currentSelected = null;
+  showScreen('screen-top');
+}
+</script>
+</body>
+</html>
